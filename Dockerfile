@@ -12,6 +12,7 @@ FROM eclipse-temurin:21-jre-jammy
 RUN groupadd -r appgroup  \
     && useradd -r -g appgroup -m -d /home/garmindb appuser  \
     && apt-get update  \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends wget python3 python3-venv git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
@@ -21,7 +22,7 @@ RUN git clone --depth 1 --branch ${GARMINDB_REF} https://github.com/tcgoetz/Garm
     && python3 -m venv /opt/garmindb-venv \
     && /opt/garmindb-venv/bin/pip install --no-cache-dir -r /opt/garmindb-src/requirements.txt \
     && /opt/garmindb-venv/bin/pip install --no-cache-dir /opt/garmindb-src \
-    && /opt/garmindb-venv/bin/pip install --no-cache-dir --upgrade pip "setuptools==78.1.1" "msgpack==1.2.1" \
+    && /opt/garmindb-venv/bin/pip install --no-cache-dir --upgrade pip "setuptools==78.1.1" "msgpack==1.2.4" \
     && rm -rf /opt/garmindb-venv/lib/python3.10/site-packages/pip* \
     && rm -f /usr/share/python-wheels/*.whl
 
