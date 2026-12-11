@@ -16,13 +16,11 @@ class WeeklySummaryServiceTest {
 
 
     private ActivitySummary activityWith(LocalDateTime startTime, Double distance, Double vo2Max) {
-        return new ActivitySummary(null, null, null, startTime, null, null,
-                distance, null, null, null,
-                null, null, null, null,
-                null, null, null, null,
-                null, vo2Max, null, null,
-                null, null, null,
-                null, null);
+        return ActivitySummary.builder()
+                .startTime(startTime)
+                .distance(distance)
+                .vo2Max(vo2Max)
+                .build();
     }
 
     @Test
@@ -33,7 +31,7 @@ class WeeklySummaryServiceTest {
         ActivitySummary dieseWoche = activityWith(now.minusDays(1), 10.0, 45.0);
         ActivitySummary dieseWoche2 = activityWith(now.minusDays(2), 10.0, 45.0);
 
-        Mockito.when(mockRepository.findSince(any()))
+        Mockito.when(mockRepository.findSince(any(), any()))
                 .thenReturn(List.of(dieseWoche, dieseWoche2));
 
         WeeklySummaryService service = new WeeklySummaryService(mockRepository);
@@ -54,7 +52,7 @@ class WeeklySummaryServiceTest {
         ActivitySummary dieseWoche = activityWith(now.minusDays(1), 10.0, 45.0);
         ActivitySummary letzteWoche = activityWith(now.minusDays(8), 5.0, 40.0);
 
-        Mockito.when(mockRepository.findSince(any()))
+        Mockito.when(mockRepository.findSince(any(), any()))
                 .thenReturn(List.of(dieseWoche, letzteWoche));
 
         WeeklySummaryService service = new WeeklySummaryService(mockRepository);

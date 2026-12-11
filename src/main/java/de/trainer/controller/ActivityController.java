@@ -1,7 +1,8 @@
 package de.trainer.controller;
 
 import de.trainer.dto.ActivitySummary;
-import de.trainer.repository.GarminActivityRepository;
+import de.trainer.dto.Sport;
+import de.trainer.service.ActivityService;
 import de.trainer.service.SessionContextBuilder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,33 +15,33 @@ import java.util.List;
 @RequestMapping("/api/activities")
 public class ActivityController {
 
-    private final GarminActivityRepository repository;
+    private final ActivityService activityService;
 
     private final SessionContextBuilder contextBuilder;
 
-    public ActivityController(GarminActivityRepository repository, SessionContextBuilder contextBuilder) {
-        this.repository = repository;
+    public ActivityController(ActivityService activityService, SessionContextBuilder contextBuilder) {
+        this.activityService = activityService;
         this.contextBuilder = contextBuilder;
     }
 
     @GetMapping
     public List<ActivitySummary> list(@RequestParam(defaultValue = "10") int limit) {
-        return repository.findRecent(limit);
+        return activityService.findRecent(limit, Sport.RUNNING);
     }
 
     @GetMapping("/latest")
     public ActivitySummary latest() {
-        return repository.findLatest();
+        return activityService.findLatestWithDetails(Sport.RUNNING);
     }
 
     @GetMapping("/latest/context")
     public String latestContext() {
-        return contextBuilder.build(repository.findLatest());
+        return contextBuilder.build(activityService.findLatestWithDetails(Sport.RUNNING));
     }
 
     @GetMapping("/latest/laps/context")
     public String latestLapsContext() {
-        ActivitySummary latestActivity = repository.findLatest();
-        return contextBuilder.build(latestActivity, repository.findLaps(latestActivity.activityId()));
+        ActivitySummary latestActivity = activityService.findLatestWithDetails(Sport.RUNNING);
+        return contextBuilder.build(latestActivity, activityService.findLaps(latestActivity.activityId()));
     }
 }

@@ -1,37 +1,58 @@
 package de.trainer.dto;
 
-import java.time.LocalDateTime;
+import lombok.Builder;
 
-/**
- * Reiche Session-Daten aus {@code running_activities_view} für Co-Trainer-Kontext.
- * Zeit-/Pace-Felder als String (SQLite TIME), damit JDBC sie zuverlässig liest.
- */
+import java.time.LocalDateTime;
+import java.util.stream.Stream;
+
+@Builder(toBuilder = true)
 public record ActivitySummary(
         String activityId,
         String name,
+        Sport sport,
         String subSport,
         LocalDateTime startTime,
-        LocalDateTime stopTime,
         String elapsedTime,
+        String movingTime,
         Double distance,
-        Integer steps,
-        String avgPace,
-        String avgMovingPace,
-        String maxPace,
-        Integer avgStepsPerMin,
-        Integer maxStepsPerMin,
+        Double avgSpeed,
+        Double maxSpeed,
+        Integer avgCadence,
+        Integer maxCadence,
+        Double ascent,
+        Double descent,
+        Double cycles,
         Integer avgHr,
         Integer maxHr,
         Integer calories,
         Double avgTemperature,
-        Double avgSpeed,
-        Double maxSpeed,
-        Double vo2Max,
+        Double trainingLoad,
         Double trainingEffect,
         Double anaerobicTrainingEffect,
         String heartRateZoneOneTime,
         String heartRateZoneTwoTime,
         String heartRateZoneThreeTime,
         String heartRateZoneFourTime,
-        String heartRateZoneFiveTime
-) {}
+        String heartRateZoneFiveTime,
+        Integer steps,
+        String avgPace,
+        String avgMovingPace,
+        String maxPace,
+        Integer avgStepsPerMin,
+        Integer maxStepsPerMin,
+        Double vo2Max,
+        PowerData power
+) {
+
+    private static final String ZERO_DURATION_PREFIX = "00:00:00";
+
+    public boolean hasRecordedHeartRateZones() {
+        return Stream.of(
+                        heartRateZoneOneTime,
+                        heartRateZoneTwoTime,
+                        heartRateZoneThreeTime,
+                        heartRateZoneFourTime,
+                        heartRateZoneFiveTime)
+                .anyMatch(zoneTime -> zoneTime != null && !zoneTime.startsWith(ZERO_DURATION_PREFIX));
+    }
+}

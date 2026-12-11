@@ -13,16 +13,10 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 class SessionContextBuilderTest {
 
     private ActivitySummary minimalActivity(String activityId, String name) {
-        return new ActivitySummary(activityId, name, null, null, null, null,
-                null, null, null, null,
-                null, null, null, null,
-                null, null, null, null,
-                null, null, null, null,
-                null, null, null,
-                null, null);
-
-
-
+        return ActivitySummary.builder()
+                .activityId(activityId)
+                .name(name)
+                .build();
     }
 
     private AthleteProfile minimalAthleteProfile(String name, String sport) {

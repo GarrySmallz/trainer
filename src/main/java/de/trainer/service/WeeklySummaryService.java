@@ -1,6 +1,7 @@
 package de.trainer.service;
 
 import de.trainer.dto.ActivitySummary;
+import de.trainer.dto.Sport;
 import de.trainer.dto.WeeklyStats;
 import de.trainer.repository.GarminActivityRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,7 @@ public class WeeklySummaryService {
 
     public List<WeeklyStats> weeklySummary() {
         LocalDateTime now = LocalDateTime.now();
-        List<ActivitySummary> activities = garminActivityRepository.findSince(now.minusWeeks(8));
+        List<ActivitySummary> activities = garminActivityRepository.findSince(now.minusWeeks(8), Sport.RUNNING);
 
         Map<Long, List<ActivitySummary>> activitiesByWeek = activities.stream()
                 .collect(Collectors.groupingBy(a -> ChronoUnit.DAYS.between(a.startTime(), now) / 7));

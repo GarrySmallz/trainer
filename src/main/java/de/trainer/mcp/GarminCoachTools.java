@@ -1,9 +1,10 @@
 package de.trainer.mcp;
 
 import de.trainer.dto.ActivityOverview;
+import de.trainer.dto.Sport;
 import de.trainer.dto.WeeklyStats;
-import de.trainer.repository.GarminActivityRepository;
 import de.trainer.repository.GarminHealthRepository;
+import de.trainer.service.ActivityService;
 import de.trainer.service.GarminSyncService;
 import de.trainer.service.HealthContextBuilder;
 import de.trainer.service.SessionContextBuilder;
@@ -23,7 +24,7 @@ import static de.trainer.service.SyncStatus.*;
 @RequiredArgsConstructor
 public class GarminCoachTools {
 
-    private final GarminActivityRepository repository;
+    private final ActivityService activityService;
 
     private final SessionContextBuilder contextBuilder;
 
@@ -37,7 +38,7 @@ public class GarminCoachTools {
                 description = "Liefert den vollständigen sportwissenschaftlichen Kontext " +
                         "(Athlet + letzte Aktivität) der neuesten Garmin-Session")
     public String getLatestActivityContext() {
-        return contextBuilder.build(repository.findLatest());
+        return contextBuilder.build(activityService.findLatestWithDetails(Sport.RUNNING));
     }
 
     @McpTool(name = "list_recent_activities", description = "Listet die letzten N Aktivitäten mit Kurzübersicht " +
@@ -45,8 +46,8 @@ public class GarminCoachTools {
     public List<ActivityOverview> listRecentActivities(
             @McpToolParam(description = "Anzahl der zurückzugebenden Aktivitäten", required = false) Integer limit) {
         int actualLimit = limit != null ? limit : 10;
-        return repository
-                .findRecent(actualLimit)
+        return activityService
+                .findRecent(actualLimit, Sport.RUNNING)
                 .stream()
                 .map(ActivityOverview::from)
                 .toList();
@@ -77,7 +78,7 @@ public class GarminCoachTools {
             description = "Liefert den vollständigen sportwissenschaftlichen Kontext (Athlet + Aktivität) für eine bestimmte Aktivität")
     public String getActivityContext(
             @McpToolParam(description = "Die Garmin activity_id der gewünschten Aktivität", required = true) String activityId) {
-        return contextBuilder.build(repository.findById(activityId));
+        return contextBuilder.build(activityService.findByIdWithDetails(activityId));
     }
 
     @McpTool(name = "get_weekly_summary",
