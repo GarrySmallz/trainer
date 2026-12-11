@@ -1,9 +1,10 @@
 package de.trainer.mcp;
 
 import de.trainer.dto.ActivityOverview;
+import de.trainer.dto.Sport;
 import de.trainer.dto.WeeklyStats;
-import de.trainer.repository.GarminActivityRepository;
 import de.trainer.repository.GarminHealthRepository;
+import de.trainer.service.ActivityService;
 import de.trainer.service.GarminSyncService;
 import de.trainer.service.HealthContextBuilder;
 import de.trainer.service.SessionContextBuilder;
@@ -23,7 +24,10 @@ import static de.trainer.service.SyncStatus.*;
 @RequiredArgsConstructor
 public class GarminCoachTools {
 
-    private final GarminActivityRepository repository;
+    private static final String SPORT_PARAM_DESCRIPTION =
+            "Optionaler Sportart-Filter: running, cycling, swimming oder strength. Weglassen für alle Sportarten";
+
+    private final ActivityService activityService;
 
     private final SessionContextBuilder contextBuilder;
 
@@ -35,18 +39,25 @@ public class GarminCoachTools {
 
     @McpTool(name = "get_latest_activity_context",
                 description = "Liefert den vollständigen sportwissenschaftlichen Kontext " +
-                        "(Athlet + letzte Aktivität) der neuesten Garmin-Session")
-    public String getLatestActivityContext() {
-        return contextBuilder.build(repository.findLatest());
+                        "(Athlet + letzte Aktivität) der neuesten Garmin-Session. Ohne sport: neueste Einheit " +
+                        "aller Sportarten, mit sport: neueste Einheit dieser Sportart")
+    public String getLatestActivityContext(
+            @McpToolParam(description = SPORT_PARAM_DESCRIPTION, required = false) String sport) {
+        Sport sportOrNullForAll = Sport.fromParamOrNullForAll(sport);
+        return activityService.findLatestWithDetails(sportOrNullForAll)
+                .map(contextBuilder::build)
+                .orElseGet(() -> noActivityFoundMessage(sportOrNullForAll));
     }
 
     @McpTool(name = "list_recent_activities", description = "Listet die letzten N Aktivitäten mit Kurzübersicht " +
-            "(Datum, Name, Distanz, Pace, Training Effect)")
+            "(Datum, Name, Sportart, Dauer, Distanz, Pace, Training Load, Training Effect). " +
+            "Ohne sport: alle Sportarten gemischt")
     public List<ActivityOverview> listRecentActivities(
-            @McpToolParam(description = "Anzahl der zurückzugebenden Aktivitäten", required = false) Integer limit) {
+            @McpToolParam(description = "Anzahl der zurückzugebenden Aktivitäten", required = false) Integer limit,
+            @McpToolParam(description = SPORT_PARAM_DESCRIPTION, required = false) String sport) {
         int actualLimit = limit != null ? limit : 10;
-        return repository
-                .findRecent(actualLimit)
+        return activityService
+                .findRecent(actualLimit, Sport.fromParamOrNullForAll(sport))
                 .stream()
                 .map(ActivityOverview::from)
                 .toList();
@@ -77,11 +88,16 @@ public class GarminCoachTools {
             description = "Liefert den vollständigen sportwissenschaftlichen Kontext (Athlet + Aktivität) für eine bestimmte Aktivität")
     public String getActivityContext(
             @McpToolParam(description = "Die Garmin activity_id der gewünschten Aktivität", required = true) String activityId) {
-        return contextBuilder.build(repository.findById(activityId));
+        return activityService.findByIdWithDetails(activityId)
+                .map(contextBuilder::build)
+                .orElse("Keine Aktivität mit dieser activity_id gefunden.");
     }
 
     @McpTool(name = "get_weekly_summary",
-    description = "Liefert eine wöchentliche Zusammenfassung der letzten 8 Wochen (Anzahl Aktivitäten, km, Ø VO2max pro Woche)")
+    description = "Liefert eine Zusammenfassung der letzten 8 Kalenderwochen (Mo–So, inkl. aktueller, noch laufender Woche " +
+            "und Wochen ohne Training): pro Woche Anzahl, Gesamtdauer und Training Load, aufgeschlüsselt nach Sportart " +
+            "mit Distanz, getrennter Indoor-Distanz (Zwift/Indoor-Rad/Laufband, nicht mit draußen vergleichbar) " +
+            "und Ø VO2max nur beim Laufen")
     public List<WeeklyStats> getWeeklySummary() {
         return weeklySummaryService.weeklySummary();
 
@@ -94,6 +110,12 @@ public class GarminCoachTools {
             @McpToolParam(description = "Anzahl der Tage, für die Health-Daten zurückgegeben werden sollen", required = false) Integer limit) {
         int actualLimit = limit != null ? limit : 14;
         return healthContextBuilder.build(healthRepository.findRecent(actualLimit));
+    }
+
+    private static String noActivityFoundMessage(Sport sportOrNullForAll) {
+        return sportOrNullForAll == null
+                ? "Noch keine Aktivitäten vorhanden."
+                : "Keine Aktivität für die Sportart " + sportOrNullForAll.name().toLowerCase() + " gefunden.";
     }
 
 

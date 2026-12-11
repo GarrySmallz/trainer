@@ -1,11 +1,18 @@
 package de.trainer.dto;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public record WeeklyStats(
-        LocalDate weekstart,
+        LocalDate weekStartMonday,
+        boolean weekInProgress,
         int activityCount,
-        double totalDistanceKm,
-        Double avgVo2Max
+        String totalDuration,
+        Double totalTrainingLoad,
+        List<SportWeeklyStats> bySport
 ) {
+
+    public WeeklyStats {
+        bySport = List.copyOf(bySport);
+    }
 }
