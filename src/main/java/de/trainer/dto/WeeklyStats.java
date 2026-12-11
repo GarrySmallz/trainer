@@ -11,4 +11,8 @@ public record WeeklyStats(
         Double totalTrainingLoad,
         List<SportWeeklyStats> bySport
 ) {
+
+    public WeeklyStats {
+        bySport = List.copyOf(bySport);
+    }
 }

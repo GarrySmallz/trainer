@@ -10,5 +10,10 @@ public record PowerData(
         List<String> timeInPowerZones
 ) {
 
+    public PowerData {
+        bestAveragePowers = List.copyOf(bestAveragePowers);
+        timeInPowerZones = timeInPowerZones != null ? List.copyOf(timeInPowerZones) : null;
+    }
+
     public record BestAveragePower(String duration, Integer watts) {}
 }
