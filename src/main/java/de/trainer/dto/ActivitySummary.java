@@ -3,6 +3,7 @@ package de.trainer.dto;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 import java.util.stream.Stream;
 
 @Builder(toBuilder = true)
@@ -45,6 +46,11 @@ public record ActivitySummary(
 ) {
 
     private static final String ZERO_DURATION_PREFIX = "00:00:00";
+    private static final Set<String> INDOOR_SUB_SPORTS = Set.of("virtual_ride", "indoor_cycling", "treadmill");
+
+    public boolean isIndoor() {
+        return subSport != null && INDOOR_SUB_SPORTS.contains(subSport);
+    }
 
     public boolean hasRecordedHeartRateZones() {
         return Stream.of(

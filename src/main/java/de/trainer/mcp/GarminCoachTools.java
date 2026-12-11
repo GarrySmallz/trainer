@@ -94,7 +94,10 @@ public class GarminCoachTools {
     }
 
     @McpTool(name = "get_weekly_summary",
-    description = "Liefert eine wöchentliche Zusammenfassung der letzten 8 Wochen (Anzahl Aktivitäten, km, Ø VO2max pro Woche)")
+    description = "Liefert eine Zusammenfassung der letzten 8 Kalenderwochen (Mo–So, inkl. aktueller, noch laufender Woche " +
+            "und Wochen ohne Training): pro Woche Anzahl, Gesamtdauer und Training Load, aufgeschlüsselt nach Sportart " +
+            "mit Distanz, getrennter Indoor-Distanz (Zwift/Indoor-Rad/Laufband, nicht mit draußen vergleichbar) " +
+            "und Ø VO2max nur beim Laufen")
     public List<WeeklyStats> getWeeklySummary() {
         return weeklySummaryService.weeklySummary();
 
