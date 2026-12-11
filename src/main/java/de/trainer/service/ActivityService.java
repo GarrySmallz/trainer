@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,12 +23,12 @@ public class ActivityService {
         return activityRepository.findRecent(limit, sportOrNullForAll);
     }
 
-    public ActivitySummary findLatestWithDetails(Sport sportOrNullForAll) {
-        return withConnectDetails(activityRepository.findLatest(sportOrNullForAll));
+    public Optional<ActivitySummary> findLatestWithDetails(Sport sportOrNullForAll) {
+        return activityRepository.findLatest(sportOrNullForAll).map(this::withConnectDetails);
     }
 
-    public ActivitySummary findByIdWithDetails(String activityId) {
-        return withConnectDetails(activityRepository.findById(activityId));
+    public Optional<ActivitySummary> findByIdWithDetails(String activityId) {
+        return activityRepository.findById(activityId).map(this::withConnectDetails);
     }
 
     public List<LapSummary> findLaps(String activityId) {

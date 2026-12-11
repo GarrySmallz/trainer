@@ -48,8 +48,7 @@ public enum Sport {
         return filterableSports()
                 .filter(s -> s.paramValue.equalsIgnoreCase(value.trim()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Unbekannte Sportart '" + value + "'. Erlaubt: " + allowedParamValues()));
+                .orElseThrow(() -> new UnknownSportException(allowedParamValues()));
     }
 
     public static List<String> allowedParamValues() {

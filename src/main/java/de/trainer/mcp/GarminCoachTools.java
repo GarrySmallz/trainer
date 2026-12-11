@@ -24,6 +24,9 @@ import static de.trainer.service.SyncStatus.*;
 @RequiredArgsConstructor
 public class GarminCoachTools {
 
+    private static final String SPORT_PARAM_DESCRIPTION =
+            "Optionaler Sportart-Filter: running, cycling, swimming oder strength. Weglassen für alle Sportarten";
+
     private final ActivityService activityService;
 
     private final SessionContextBuilder contextBuilder;
@@ -36,18 +39,25 @@ public class GarminCoachTools {
 
     @McpTool(name = "get_latest_activity_context",
                 description = "Liefert den vollständigen sportwissenschaftlichen Kontext " +
-                        "(Athlet + letzte Aktivität) der neuesten Garmin-Session")
-    public String getLatestActivityContext() {
-        return contextBuilder.build(activityService.findLatestWithDetails(Sport.RUNNING));
+                        "(Athlet + letzte Aktivität) der neuesten Garmin-Session. Ohne sport: neueste Einheit " +
+                        "aller Sportarten, mit sport: neueste Einheit dieser Sportart")
+    public String getLatestActivityContext(
+            @McpToolParam(description = SPORT_PARAM_DESCRIPTION, required = false) String sport) {
+        Sport sportOrNullForAll = Sport.fromParamOrNullForAll(sport);
+        return activityService.findLatestWithDetails(sportOrNullForAll)
+                .map(contextBuilder::build)
+                .orElseGet(() -> noActivityFoundMessage(sportOrNullForAll));
     }
 
     @McpTool(name = "list_recent_activities", description = "Listet die letzten N Aktivitäten mit Kurzübersicht " +
-            "(Datum, Name, Distanz, Pace, Training Effect)")
+            "(Datum, Name, Sportart, Dauer, Distanz, Pace, Training Load, Training Effect). " +
+            "Ohne sport: alle Sportarten gemischt")
     public List<ActivityOverview> listRecentActivities(
-            @McpToolParam(description = "Anzahl der zurückzugebenden Aktivitäten", required = false) Integer limit) {
+            @McpToolParam(description = "Anzahl der zurückzugebenden Aktivitäten", required = false) Integer limit,
+            @McpToolParam(description = SPORT_PARAM_DESCRIPTION, required = false) String sport) {
         int actualLimit = limit != null ? limit : 10;
         return activityService
-                .findRecent(actualLimit, Sport.RUNNING)
+                .findRecent(actualLimit, Sport.fromParamOrNullForAll(sport))
                 .stream()
                 .map(ActivityOverview::from)
                 .toList();
@@ -78,7 +88,9 @@ public class GarminCoachTools {
             description = "Liefert den vollständigen sportwissenschaftlichen Kontext (Athlet + Aktivität) für eine bestimmte Aktivität")
     public String getActivityContext(
             @McpToolParam(description = "Die Garmin activity_id der gewünschten Aktivität", required = true) String activityId) {
-        return contextBuilder.build(activityService.findByIdWithDetails(activityId));
+        return activityService.findByIdWithDetails(activityId)
+                .map(contextBuilder::build)
+                .orElse("Keine Aktivität mit dieser activity_id gefunden.");
     }
 
     @McpTool(name = "get_weekly_summary",
@@ -95,6 +107,12 @@ public class GarminCoachTools {
             @McpToolParam(description = "Anzahl der Tage, für die Health-Daten zurückgegeben werden sollen", required = false) Integer limit) {
         int actualLimit = limit != null ? limit : 14;
         return healthContextBuilder.build(healthRepository.findRecent(actualLimit));
+    }
+
+    private static String noActivityFoundMessage(Sport sportOrNullForAll) {
+        return sportOrNullForAll == null
+                ? "Noch keine Aktivitäten vorhanden."
+                : "Keine Aktivität für die Sportart " + sportOrNullForAll.name().toLowerCase() + " gefunden.";
     }
 
 

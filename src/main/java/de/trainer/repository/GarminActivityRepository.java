@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class GarminActivityRepository {
@@ -108,20 +109,15 @@ public class GarminActivityRepository {
         return jdbcTemplate.query(sql, activityMapper, sportFilterArgs(sportOrNullForAll, limit));
     }
 
-    public ActivitySummary findLatest(Sport sportOrNullForAll) {
-        String sql = SELECT_ACTIVITIES + """
-                WHERE %s
-                ORDER BY a.start_time DESC
-                LIMIT 1
-                """.formatted(MATCHES_SPORT_OR_ALL);
-        return jdbcTemplate.queryForObject(sql, activityMapper, sportFilterArgs(sportOrNullForAll));
+    public Optional<ActivitySummary> findLatest(Sport sportOrNullForAll) {
+        return findRecent(1, sportOrNullForAll).stream().findFirst();
     }
 
-    public ActivitySummary findById(String activityId) {
+    public Optional<ActivitySummary> findById(String activityId) {
         String sql = SELECT_ACTIVITIES + """
                 WHERE a.activity_id = ?
                 """;
-        return jdbcTemplate.queryForObject(sql, activityMapper, activityId);
+        return jdbcTemplate.query(sql, activityMapper, activityId).stream().findFirst();
     }
 
     public List<ActivitySummary> findSince(LocalDateTime cutoffDate, Sport sportOrNullForAll) {
