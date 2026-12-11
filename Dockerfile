@@ -12,16 +12,18 @@ FROM eclipse-temurin:21-jre-jammy
 RUN groupadd -r appgroup  \
     && useradd -r -g appgroup -m -d /home/garmindb appuser  \
     && apt-get update  \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends wget python3 python3-venv git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 ARG GARMINDB_REF=v3.6.7
 # Cleanup von veralteten Kopien von setuptools und msgpack am Ende
+# fitfile gepinnt: GarminDB verlangt nur fitfile>=1.1.11, fitfile 2.x ist nicht kompatibel (fitfile.field_enums fehlt)
 RUN git clone --depth 1 --branch ${GARMINDB_REF} https://github.com/tcgoetz/GarminDB.git /opt/garmindb-src \
     && python3 -m venv /opt/garmindb-venv \
-    && /opt/garmindb-venv/bin/pip install --no-cache-dir -r /opt/garmindb-src/requirements.txt \
+    && /opt/garmindb-venv/bin/pip install --no-cache-dir -r /opt/garmindb-src/requirements.txt "fitfile==1.2.0" \
     && /opt/garmindb-venv/bin/pip install --no-cache-dir /opt/garmindb-src \
-    && /opt/garmindb-venv/bin/pip install --no-cache-dir --upgrade pip "setuptools==78.1.1" "msgpack==1.2.1" \
+    && /opt/garmindb-venv/bin/pip install --no-cache-dir --upgrade pip "setuptools==83.0.0" "msgpack==1.2.4" \
     && rm -rf /opt/garmindb-venv/lib/python3.10/site-packages/pip* \
     && rm -f /usr/share/python-wheels/*.whl
 
