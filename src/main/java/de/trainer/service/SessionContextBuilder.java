@@ -94,7 +94,7 @@ public class SessionContextBuilder {
 
     private void appendRunningDetails(StringBuilder md, ActivitySummary a) {
         md.append("\n## Laufen\n");
-        line(md, "Distanz (km)", roundedToTwoDecimals(a.distance()));
+        line(md, "Distanz (km)", a.distance());
         line(md, "Ø Pace (min/km)", withoutFraction(a.avgPace()));
         line(md, "Ø Moving Pace (min/km)", withoutFraction(a.avgMovingPace()));
         line(md, "Max Pace (min/km)", withoutFraction(a.maxPace()));
@@ -108,9 +108,9 @@ public class SessionContextBuilder {
 
     private void appendCyclingDetails(StringBuilder md, ActivitySummary a) {
         md.append("\n## Radfahren\n");
-        line(md, "Distanz (km)", roundedToTwoDecimals(a.distance()));
-        line(md, "Ø Geschwindigkeit (km/h)", roundedToTwoDecimals(a.avgSpeed()));
-        line(md, "Max Geschwindigkeit (km/h)", roundedToTwoDecimals(a.maxSpeed()));
+        line(md, "Distanz (km)", a.distance());
+        line(md, "Ø Geschwindigkeit (km/h)", a.avgSpeed());
+        line(md, "Max Geschwindigkeit (km/h)", a.maxSpeed());
         line(md, "Ø Trittfrequenz (rpm)", a.avgCadence());
         line(md, "Max Trittfrequenz (rpm)", a.maxCadence());
         line(md, isVirtualRide(a) ? "Höhenmeter Anstieg (m, virtuell)" : "Höhenmeter Anstieg (m)", a.ascent());
@@ -136,7 +136,7 @@ public class SessionContextBuilder {
 
     private void appendSwimmingDetails(StringBuilder md, ActivitySummary a) {
         md.append("\n## Schwimmen\n");
-        line(md, "Distanz (km)", roundedToTwoDecimals(a.distance()));
+        line(md, "Distanz (km)", a.distance());
         line(md, "Ø Pace (min/100 m)", swimPacePer100m(a.avgSpeed()));
         line(md, "Züge gesamt", roundedToWholeNumber(a.cycles()));
         line(md, "Ø Zugfrequenz (Züge/min)", a.avgCadence());
@@ -158,9 +158,9 @@ public class SessionContextBuilder {
 
     private void appendLoad(StringBuilder md, ActivitySummary a) {
         md.append("\n## Belastung\n");
-        line(md, "Training Load", roundedToTwoDecimals(a.trainingLoad()));
-        line(md, "Training Effect (aerob)", roundedToTwoDecimals(a.trainingEffect()));
-        line(md, "Training Effect (anaerob)", roundedToTwoDecimals(a.anaerobicTrainingEffect()));
+        line(md, "Training Load", a.trainingLoad());
+        line(md, "Training Effect (aerob)", a.trainingEffect());
+        line(md, "Training Effect (anaerob)", a.anaerobicTrainingEffect());
         line(md, "Kalorien", a.calories());
     }
 
@@ -189,8 +189,8 @@ public class SessionContextBuilder {
 
     private void appendLap(StringBuilder md, LapSummary lap) {
         md.append("- Lap ").append(lap.lapNumber()).append(":");
-        appendIfPresent(md, "Distanz (km)", roundedToTwoDecimals(lap.distance()));
-        appendIfPresent(md, "Ø Speed (km/h)", roundedToTwoDecimals(lap.avgSpeed()));
+        appendIfPresent(md, "Distanz (km)", lap.distance());
+        appendIfPresent(md, "Ø Speed (km/h)", lap.avgSpeed());
         appendIfPresent(md, "Dauer", withoutFraction(lap.elapsedTime()));
         appendIfPresent(md, "Ø HF", lap.avgHr());
         appendIfPresent(md, "Max HF", lap.maxHr());
@@ -233,10 +233,6 @@ public class SessionContextBuilder {
         }
         int fractionStart = time.indexOf('.');
         return fractionStart >= 0 ? time.substring(0, fractionStart) : time;
-    }
-
-    private static Double roundedToTwoDecimals(Double value) {
-        return value != null ? Math.round(value * 100) / 100.0 : null;
     }
 
     private static Long roundedToWholeNumber(Double value) {

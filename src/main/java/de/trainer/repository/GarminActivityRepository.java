@@ -52,21 +52,21 @@ public class GarminActivityRepository {
                 .startTime(toLocalDateTime(rs, "start_time"))
                 .elapsedTime(rs.getString("elapsed_time"))
                 .movingTime(rs.getString("moving_time"))
-                .distance(getDouble(rs, "distance"))
-                .avgSpeed(getDouble(rs, "avg_speed"))
-                .maxSpeed(getDouble(rs, "max_speed"))
+                .distance(getRoundedDouble(rs, "distance"))
+                .avgSpeed(getRoundedDouble(rs, "avg_speed"))
+                .maxSpeed(getRoundedDouble(rs, "max_speed"))
                 .avgCadence(getInteger(rs, "avg_cadence"))
                 .maxCadence(getInteger(rs, "max_cadence"))
-                .ascent(getDouble(rs, "ascent"))
-                .descent(getDouble(rs, "descent"))
+                .ascent(getRoundedDouble(rs, "ascent"))
+                .descent(getRoundedDouble(rs, "descent"))
                 .cycles(getDouble(rs, "cycles"))
                 .avgHr(getInteger(rs, "avg_hr"))
                 .maxHr(getInteger(rs, "max_hr"))
                 .calories(getInteger(rs, "calories"))
                 .avgTemperature(withoutMissingMarker(getDouble(rs, "avg_temperature")))
-                .trainingLoad(getDouble(rs, "training_load"))
-                .trainingEffect(getDouble(rs, "training_effect"))
-                .anaerobicTrainingEffect(getDouble(rs, "anaerobic_training_effect"))
+                .trainingLoad(getRoundedDouble(rs, "training_load"))
+                .trainingEffect(getRoundedDouble(rs, "training_effect"))
+                .anaerobicTrainingEffect(getRoundedDouble(rs, "anaerobic_training_effect"))
                 .heartRateZoneOneTime(rs.getString("hrz_1_time"))
                 .heartRateZoneTwoTime(rs.getString("hrz_2_time"))
                 .heartRateZoneThreeTime(rs.getString("hrz_3_time"))
@@ -78,13 +78,13 @@ public class GarminActivityRepository {
                 .maxPace(rs.getString("max_pace"))
                 .avgStepsPerMin(getInteger(rs, "avg_steps_per_min"))
                 .maxStepsPerMin(getInteger(rs, "max_steps_per_min"))
-                .vo2Max(getDouble(rs, "vo2_max"))
+                .vo2Max(getRoundedDouble(rs, "vo2_max"))
                 .build();
 
     private final RowMapper<LapSummary> lapMapper = (rs, rowNum) -> new LapSummary(
             getInteger(rs, "lap"),
-            getDouble(rs, "distance"),
-            getDouble(rs, "avg_speed"),
+            getRoundedDouble(rs, "distance"),
+            getRoundedDouble(rs, "avg_speed"),
             rs.getString("elapsed_time"),
             getInteger(rs, "avg_hr"),
             getInteger(rs, "max_hr"),
@@ -165,6 +165,11 @@ public class GarminActivityRepository {
     static Double getDouble(ResultSet rs, String column) throws SQLException {
         Object value = rs.getObject(column);
         return value != null ? rs.getDouble(column) : null;
+    }
+
+    static Double getRoundedDouble(ResultSet rs, String column) throws SQLException {
+        Double value = getDouble(rs, column);
+        return value != null ? Math.round(value * 100) / 100.0 : null;
     }
 
     static Integer getInteger(ResultSet rs, String column) throws SQLException {
